@@ -317,8 +317,10 @@ const layout = (title, desc, canonicalPath, bodyHtml, extraHead = '') => `<!DOCT
   ${extraHead}
   <script async src="https://www.googletagmanager.com/gtag/js?id=${esc(SITE.ga4Id)}"></script>
   <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','${esc(SITE.ga4Id)}');</script>
+  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
+  <div id="ux-read-bar" aria-hidden="true"></div>
   <header class="site-header">
     <div class="container header-inner">
       <a href="/" class="brand">PawCare <span>Guide</span></a>
@@ -344,6 +346,38 @@ const layout = (title, desc, canonicalPath, bodyHtml, extraHead = '') => `<!DOCT
       </div>
     </div>
   </footer>
+
+<style id="ux-perf-styles">
+@view-transition{navigation:auto}
+html{scroll-behavior:smooth}
+#ux-read-bar{position:fixed;top:0;left:0;width:100%;height:3px;background:linear-gradient(90deg,#16a34a,#f59e0b);transform-origin:0 50%;transform:scaleX(0);will-change:transform;z-index:9999;pointer-events:none}
+.btn,.cta-btn,a.btn{transition:transform .18s cubic-bezier(0.165,0.84,0.44,1),opacity .18s cubic-bezier(0.165,0.84,0.44,1)}
+.btn:active,.cta-btn:active{transform:scale(0.98) !important}
+#ux-top-btn{position:fixed;right:16px;bottom:74px;width:40px;height:40px;border-radius:999px;border:2px solid #fff;background:#0f172a;color:#fff;font-size:1.05rem;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.22);opacity:0;transform:translateY(10px);pointer-events:none;z-index:990;transition:transform .2s cubic-bezier(0.165,0.84,0.44,1),opacity .2s cubic-bezier(0.165,0.84,0.44,1)}
+#ux-top-btn.is-visible{opacity:1;transform:translateY(0);pointer-events:auto}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms !important;transition-duration:.01ms !important}}
+</style>
+<button type="button" id="ux-top-btn" aria-label="Back to top" title="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">&uarr;</button>
+<script>
+(function(){
+  var rb=document.getElementById('ux-read-bar'),tb=document.getElementById('ux-top-btn'),tk=false;
+  function onScroll(){
+    var sy=window.scrollY||window.pageYOffset||0;
+    var mx=Math.max(1,(document.documentElement.scrollHeight||1)-window.innerHeight);
+    if(rb) rb.style.transform='scaleX('+Math.min(1,Math.max(0,sy/mx)).toFixed(4)+')';
+    if(tb){if(sy>460)tb.classList.add('is-visible');else tb.classList.remove('is-visible');}
+    tk=false;
+  }
+  window.addEventListener('scroll',function(){if(!tk){tk=true;window.requestAnimationFrame(onScroll);}},{passive:true});
+  var pf={};
+  function pre(a){
+    if(!a||!a.href||a.origin!==window.location.origin||a.pathname===window.location.pathname||pf[a.href])return;
+    pf[a.href]=1;var l=document.createElement('link');l.rel='prefetch';l.href=a.href;document.head.appendChild(l);
+  }
+  document.addEventListener('pointerenter',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="/"]'):null;if(a)pre(a);},true);
+  document.addEventListener('touchstart',function(e){var a=e.target&&e.target.closest?e.target.closest('a[href^="/"]'):null;if(a)pre(a);},{passive:true});
+})();
+</script>
 </body>
 </html>`;
 
